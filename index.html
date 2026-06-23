@@ -285,7 +285,7 @@
         .puzzle-piece {
             width: 100%;
             height: 100%;
-            background-size: 400px 400px; /* Sincronizado dinámicamente */
+            background-size: 400px 400px;
             cursor: pointer;
             transition: transform 0.15s ease, box-shadow 0.15s ease;
             background-image: url('cubismo.jpg');
@@ -544,7 +544,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="ranking-tbody">
-                                    </tbody>
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -571,10 +571,10 @@
     </div>
 
     <script>
-        // CONFIGURACIÓN DE SUPABASE
+        // CONFIGURACIÓN DE SUPABASE MODIFICADA PARA EVITAR VARIABLE SHADOWING
         const SUPABASE_URL = "https://hdkkahnnjraarvdvdzma.supabase.co";
         const SUPABASE_KEY = "sb_publishable_MMvJmdzUaxJag5RNq--3sQ_gRu1gM-b";
-        const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+        const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
         // TEXTO COMPLETO PARA TYPEWRITER
         const textBase = "El Cubismo fue un movimiento artístico nacido en Francia a comienzos del siglo XX. Fue desarrollado principalmente por Pablo Picasso y Georges Braque. Su propuesta revolucionó la forma de representar la realidad mediante figuras geométricas, múltiples perspectivas y una nueva manera de entender el espacio. Esta corriente transformó la historia del arte e influyó en numerosos movimientos posteriores.";
@@ -684,7 +684,7 @@
         }
 
         // ESTADO DEL JUEGO DEL ROMPECABEZAS
-        let boardState = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // 8 representará el espacio vacío
+        let boardState = [0, 1, 2, 3, 4, 5, 6, 7, 8]; 
         let moves = 0;
         let timerStarted = false;
         let startTime = null;
@@ -692,7 +692,6 @@
         let finalFormattedTime = "00:00";
         let isGameWon = false;
 
-        // Inicialización y Pantalla de Carga
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 const loadingScreen = document.getElementById('loading-screen');
@@ -709,7 +708,6 @@
             fetchRanking();
         });
 
-        // Efecto Escritura (Typewriter)
         function runTypewriter() {
             const box = document.getElementById('typewriter');
             let idx = 0;
@@ -724,7 +722,6 @@
             type();
         }
 
-        // Rotación de Datos Curiosos
         function startFactRotation() {
             const factBox = document.getElementById('did-you-know-box');
             let currentFactIdx = 0;
@@ -738,34 +735,26 @@
             }, 5000);
         }
 
-        // Navegación de Pantallas
         document.getElementById('btn-start').addEventListener('click', () => {
             document.getElementById('welcome-screen').classList.add('hidden');
             document.getElementById('game-screen').classList.remove('hidden');
-            // Re-render para ajustar coordenadas fluidas
             renderBoard();
         });
 
-        // LÓGICA DEL PUZZLE DESLIZANTE
         const boardEl = document.getElementById('puzzle-board');
 
         function initPuzzle() {
-            // Asegurarse de mezclar con un algoritmo que mantenga el estado resoluble.
-            // Para un puzzle de tamaño 3x3, el número de inversiones debe ser par si el espacio vacío termina en la posición inicial.
-            // Una manera directa es realizar movimientos aleatorios válidos partiendo del estado resuelto.
             boardState = [0, 1, 2, 3, 4, 5, 6, 7, 8];
             
             let emptyIdx = 8;
             for (let i = 0; i < 200; i++) {
                 const validMoves = getValidMoves(emptyIdx);
                 const randomMove = validMoves[Math.floor(Math.random() * validMoves.length)];
-                // Intercambiar
                 boardState[emptyIdx] = boardState[randomMove];
                 boardState[randomMove] = 8;
                 emptyIdx = randomMove;
             }
             
-            // Si por azar quedó resuelto, forzar movimientos extras
             if (checkVictoryCondition()) {
                 initPuzzle();
                 return;
@@ -787,17 +776,17 @@
             const row = Math.floor(emptyIdx / 3);
             const col = emptyIdx % 3;
 
-            if (row > 0) movesList.push(emptyIdx - 3); // Arriba
-            if (row < 2) movesList.push(emptyIdx + 3); // Abajo
-            if (col > 0) movesList.push(emptyIdx - 1); // Izquierda
-            if (col < 2) movesList.push(emptyIdx + 1); // Derecha
+            if (row > 0) movesList.push(emptyIdx - 3); 
+            if (row < 2) movesList.push(emptyIdx + 3); 
+            if (col > 0) movesList.push(emptyIdx - 1); 
+            if (col < 2) movesList.push(emptyIdx + 1); 
 
             return movesList;
         }
 
         function renderBoard() {
             boardEl.innerHTML = "";
-            const boardWidth = boardEl.clientWidth || 392; // Fallback por si está oculto inicialmente
+            const boardWidth = boardEl.clientWidth || 392; 
             const pieceSize = boardWidth / 3;
 
             boardState.forEach((pieceVal, currentIdx) => {
@@ -811,21 +800,15 @@
                     pieceEl.classList.add('piece-empty');
                     pieceEl.setAttribute('aria-label', 'Espacio vacío');
                 } else {
-                    // Calcular posición original de la imagen basada en el valor de la pieza
                     const origRow = Math.floor(pieceVal / 3);
                     const origCol = pieceVal % 3;
                     
-                    // Ajustar background position de forma porcentual o exacta
-                    // El tamaño total simulado del canvas de fondo es 3 veces el tamaño de la pieza
                     pieceEl.style.backgroundSize = `${boardWidth}px ${boardWidth}px`;
                     pieceEl.style.backgroundPosition = `-${origCol * pieceSize}px -${origRow * pieceSize}px`;
                     pieceEl.setAttribute('aria-label', `Pieza en posición horizontal ${origCol + 1} vertical ${origRow + 1}`);
                 }
 
-                // Eventos de interacción de click/touch
                 pieceEl.addEventListener('click', () => handlePieceClick(currentIdx));
-                
-                // Eventos de teclado individual
                 pieceEl.addEventListener('keydown', (e) => handlePieceKeyboard(e, currentIdx));
 
                 boardEl.appendChild(pieceEl);
@@ -847,7 +830,6 @@
                 timerInterval = setInterval(updateTimer, 1000);
             }
 
-            // Intercambiar piezas en el arreglo de estado
             boardState[toIdx] = boardState[fromIdx];
             boardState[fromIdx] = 8;
             
@@ -858,7 +840,6 @@
             renderBoard();
             updateProgressBar();
 
-            // Asegurar enfoque en la nueva celda donde quedó la pieza movida
             const nextFocusPiece = boardEl.querySelector(`[data-index="${toIdx}"]`);
             if (nextFocusPiece) nextFocusPiece.focus();
 
@@ -867,7 +848,6 @@
             }
         }
 
-        // Accesibilidad con teclado (Flechas de dirección globales si el tablero está enfocado)
         function handlePieceKeyboard(e, currentIdx) {
             if (isGameWon) return;
             const emptyIdx = boardState.indexOf(8);
@@ -887,7 +867,6 @@
             }
         }
 
-        // Barra de Progreso
         function updateProgressBar() {
             let correctPieces = 0;
             boardState.forEach((val, idx) => {
@@ -898,7 +877,6 @@
             document.getElementById('progress-bar-text').innerText = `${pct}% completado`;
         }
 
-        // Cronómetro en tiempo real
         function updateTimer() {
             const elapsed = Date.now() - startTime;
             const totalSecs = Math.floor(elapsed / 1000);
@@ -912,30 +890,24 @@
             return boardState.every((val, idx) => val === idx);
         }
 
-        // Flujo de Éxito
         function triggerVictory() {
             isGameWon = true;
             clearInterval(timerInterval);
             playVictorySound();
             startConfetti();
 
-            // Formatear Fecha y Hora local actual
             const now = new Date();
             const dateStr = now.toLocaleDateString() + " " + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
-            // Asignar métricas al Modal
             document.getElementById('modal-stat-moves').innerHTML = `<b>Movimientos:</b> ${moves}`;
             document.getElementById('modal-stat-time').innerHTML = `<b>Tiempo total:</b> ${finalFormattedTime}`;
             document.getElementById('modal-stat-date').innerHTML = `<b>Fecha:</b> ${dateStr}`;
 
-            // Evaluar y guardar récord personal local inmediatamente
             checkAndSaveLocalRecord(moves, finalFormattedTime);
 
-            // Activar ventana flotante modal
             document.getElementById('victory-modal').classList.add('active');
         }
 
-        // Guardado Local (localStorage)
         function checkAndSaveLocalRecord(finalMoves, finalTime) {
             const currentRecord = localStorage.getItem('cubismo_mejor_movimientos');
             if (!currentRecord || finalMoves < parseInt(currentRecord)) {
@@ -956,7 +928,6 @@
             }
         }
 
-        // GUARDAR RESULTADO EN SUPABASE
         document.getElementById('btn-save').addEventListener('click', async () => {
             if (!checkVictoryCondition()) {
                 alert("Operación denegada. Debes resolver el rompecabezas de manera lícita para guardar.");
@@ -969,9 +940,9 @@
             document.getElementById('btn-save').disabled = true;
             document.getElementById('btn-save').innerText = "Guardando...";
 
-            if (supabase) {
+            if (supabaseClient) {
                 try {
-                    const { error } = await supabase
+                    const { error } = await supabaseClient
                         .from('resultados_cubismo')
                         .insert([
                             { 
@@ -989,28 +960,24 @@
                 console.warn("Instancia remota de Supabase desconectada o no inicializada.");
             }
 
-            // Ocultar modal y actualizar tablas
             document.getElementById('victory-modal').classList.remove('active');
             document.getElementById('btn-save').disabled = false;
             document.getElementById('btn-save').innerText = "Guardar resultado";
             
-            // Forzar actualización inmediata del marcador global
             await fetchRanking();
         });
 
-        // DESCARGAR Y RENDERIZAR RANKING TOP 10
         async function fetchRanking() {
             const tbody = document.getElementById('ranking-tbody');
             tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Cargando clasificación...</td></tr>`;
 
-            if (!supabase) {
+            if (!supabaseClient) {
                 tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#d90429;">Servicios en la nube deshabilitados.</td></tr>`;
                 return;
             }
 
             try {
-                // Orden principal por menor cantidad de movimientos, secundario por menor tiempo absoluto
-                const { data, error } = await supabase
+                const { data, error } = await supabaseClient
                     .from('resultados_cubismo')
                     .select('*')
                     .order('movimientos', { ascending: true })
@@ -1033,7 +1000,6 @@
                     else if (idx === 1) posDisplay = '<span class="medal">🥈</span>';
                     else if (idx === 2) posDisplay = '<span class="medal">🥉</span>';
 
-                    // Evitar inyección de HTML mediante escape preventivo
                     const cleanName = row.nombre.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
                     tr.innerHTML = `
@@ -1051,7 +1017,6 @@
             }
         }
 
-        // CONTROLES DE BOTONES EXTRAS
         document.getElementById('btn-restart').addEventListener('click', () => {
             if (confirm("¿Estás seguro de que deseas reiniciar la partida actual? Perderás el progreso.")) {
                 initPuzzle();
